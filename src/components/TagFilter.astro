@@ -1,0 +1,58 @@
+---
+import type { TagInfo } from '../lib/versions';
+
+interface Props {
+  tags: TagInfo[];
+  /** Slug of the tag being shown, marked as the current page. */
+  current?: string;
+}
+
+const { tags, current } = Astro.props;
+---
+
+<nav class="tag-filter" aria-label="Filter by tag">
+  <a href="/tags/" class="chip" aria-current={current ? undefined : 'page'}>--all</a>
+  {
+    tags.map((t) => (
+      <a href={`/tags/${t.slug}/`} class="chip" aria-current={t.slug === current ? 'page' : undefined}>
+        #{t.name}
+        <span class="count">{t.posts.length}</span>
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .tag-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .chip[aria-current='page'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .count {
+    color: var(--muted);
+  }
+  .chip[aria-current='page'] .count {
+    color: var(--dash);
+  }
+</style>

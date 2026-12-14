@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import ReleaseTimeline from '../../components/ReleaseTimeline.astro';
+import TagFilter from '../../components/TagFilter.astro';
+import { getTags, type TagInfo } from '../../lib/versions';
+
+export async function getStaticPaths() {
+  const tags = await getTags();
+  return tags.map((tag) => ({ params: { tag: tag.slug }, props: { tag, tags } }));
+}
+
+interface Props {
+  tag: TagInfo;
+  tags: TagInfo[];
+}
+
+const { tag, tags } = Astro.props;
+const count = tag.posts.length;
+---
+
+<Base title={`#${tag.name}`} current="releases" description={`Posts tagged #${tag.name}.`}>
+  <section class="page-head">
+    <p class="prompt"><span class="sigil">$</span> git log --grep="#{tag.name}"</p>
+    <h1>#{tag.name}</h1>
+    <p class="lede">{count} {count === 1 ? 'post' : 'posts'} tagged #{tag.name}, newest first.</p>
+  </section>
+  <div class="list">
+    <TagFilter tags={tags} current={tag.slug} />
+    <ReleaseTimeline posts={tag.posts} highlightFirst={false} withNotes={false} />
+  </div>
+</Base>
+
+<style>
+  .list {
+    max-width: 780px;
+    padding-bottom: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+</style>

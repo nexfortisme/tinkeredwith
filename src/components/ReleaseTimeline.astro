@@ -1,6 +1,6 @@
 ---
 import type { PostInfo } from '../lib/versions';
-import { isoDate, postUrl } from '../lib/versions';
+import { isoDate, postUrl, tagUrl } from '../lib/versions';
 import ChangeList from './ChangeList.astro';
 
 interface Props {
@@ -29,7 +29,11 @@ const { posts, highlightFirst = true, withNotes = true } = Astro.props;
             <time datetime={isoDate(post.data.date)}>{isoDate(post.data.date)}</time>
             {isPatch && <span>· patch</span>}
             {!isPatch && post.data.tags.length > 0 && (
-              <span class="tags">{post.data.tags.map((t) => `#${t}`).join(' ')}</span>
+              <span class="tags">
+                {post.data.tags.map((t) => (
+                  <a href={tagUrl(t)}>#{t}</a>
+                ))}
+              </span>
             )}
           </p>
           <h3>
@@ -90,7 +94,17 @@ const { posts, highlightFirst = true, withNotes = true } = Astro.props;
     color: var(--muted);
   }
   .tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .tags a {
     color: var(--accent);
+  }
+  .tags a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   h3 {
     font-family: var(--font-display);

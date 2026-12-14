@@ -121,3 +121,43 @@ export function postUrl(post: Post): string {
 export function postFile(post: Post): string {
   return post.filePath ?? `src/content/posts/${post.id}.md`;
 }
+
+/** "Job Search" → "job-search". Tags match by slug, so case and spacing don't split them. */
+export function tagSlug(tag: string): string {
+  return (
+    tag
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'tag'
+  );
+}
+
+export function tagUrl(tag: string): string {
+  return `/tags/${tagSlug(tag)}/`;
+}
+
+export interface TagInfo {
+  slug: string;
+  /** Display name, as first written in a post's frontmatter. */
+  name: string;
+  /** Posts with this tag, newest first. */
+  posts: PostInfo[];
+}
+
+/** Every tag in use, most-used first, then by name. */
+export async function getTags(): Promise<TagInfo[]> {
+  const log = await getChangelog();
+  const bySlug = new Map<string, TagInfo>();
+  for (const info of log.posts) {
+    for (const name of info.post.data.tags) {
+      const slug = tagSlug(name);
+      let tag = bySlug.get(slug);
+      if (!tag) bySlug.set(slug, (tag = { slug, name, posts: [] }));
+      if (!tag.posts.includes(info)) tag.posts.push(info);
+    }
+  }
+  return [...bySlug.values()].sort(
+    (a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name),
+  );
+}
