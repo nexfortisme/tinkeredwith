@@ -66,4 +66,4 @@ The first thing shipped is `1.0.0`. The major number is `major` in `src/site.con
 ## License
 
 - **Code:** [MIT](LICENSE)
-- **Writing** (`src/content/` and `public/files/`): [CC BY 4.0](LICENSE-CONTENT). Reuse it however you like, with credit to David Harrison and a link to tinkeredwith.com.
+- **Writing** (`src/content/` and `public/files/`): [CC BY 4.0](LICENSE-CONTENT). Reuse it however you like, with credit to David and a link to tinkeredwith.com.

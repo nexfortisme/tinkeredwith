@@ -58,7 +58,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       </div>
 
       <footer class="site-footer">
-        <span>{site.domain} · maintained by {site.author}</span>
+        <span>
+          {site.domain} · maintained by {site.author} · writing{' '}
+          <a class="license" href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>,{' '}
+          code <a class="license" href={`${site.repo}/blob/${site.branch}/LICENSE`}>MIT</a>
+        </span>
         <span class="footer-links">
           <a href="/rss.xml">rss</a>
           <a href={site.repo}>github</a>
@@ -132,7 +136,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   .footer-links a {
     color: var(--body);
   }
-  .footer-links a:hover {
+  .footer-links a:hover,
+  .license:hover {
     color: var(--accent);
+  }
+  .license {
+    color: var(--body);
   }
 </style>

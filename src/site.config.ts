@@ -5,7 +5,7 @@ export const site = {
   url: 'https://tinkeredwith.com',
   description:
     "General notes for the things I've tinkered with. Each post is just something that I've learned along the way and thought I'd share.",
-  author: 'David Harrison',
+  author: 'David',
   firstName: 'David',
 
   // The site's major version. Bump it for a redesign or a big change in what the site is about.
