@@ -6,7 +6,10 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
-  }
-  // Add the custom domain once tinkeredwith.com is registered and on Cloudflare:
-  // "routes": [{ "pattern": "tinkeredwith.com", "custom_domain": true }]
+  },
+  // Custom domains: the first deploy creates the DNS records and certificates.
+  "routes": [
+    { "pattern": "tinkeredwith.com", "custom_domain": true },
+    { "pattern": "www.tinkeredwith.com", "custom_domain": true }
+  ]
 }
