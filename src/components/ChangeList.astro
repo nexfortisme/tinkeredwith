@@ -1,0 +1,79 @@
+---
+interface Props {
+  notes: { added: string[]; fixed: string[]; learned: string[] };
+  /** 'light' for the timeline, 'dark' for the box at the top of a post. */
+  variant?: 'light' | 'dark';
+}
+
+const { notes, variant = 'light' } = Astro.props;
+const rows = [
+  ...notes.added.map((text) => ({ kind: 'added', mark: '+ added', text })),
+  ...notes.fixed.map((text) => ({ kind: 'fixed', mark: '~ fixed', text })),
+  ...notes.learned.map((text) => ({ kind: 'learned', mark: '> learned', text })),
+];
+---
+
+{
+  rows.length > 0 && (
+    <ul class:list={['changes', `changes--${variant}`]}>
+      {rows.map((r) => (
+        <li>
+          <span class:list={['mark', `mark--${r.kind}`]}>{r.mark}</span>
+          <span>{r.text}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .changes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  li {
+    display: flex;
+    gap: 4px 0;
+    flex-wrap: wrap;
+  }
+  .mark {
+    flex: 0 0 88px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    padding-top: 2px;
+  }
+  li > span:last-child {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+
+  .changes--light {
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--body);
+  }
+  .changes--light .mark--added { color: var(--added); }
+  .changes--light .mark--fixed { color: var(--fixed); }
+  .changes--light .mark--learned { color: var(--accent); }
+
+  .changes--dark {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--bg);
+  }
+  .changes--dark .mark {
+    font-size: 15px;
+    font-weight: 400;
+    padding-top: 0;
+    flex-basis: 96px;
+  }
+  .changes--dark .mark--added { color: var(--added-dk); }
+  .changes--dark .mark--fixed { color: var(--fixed-dk); }
+  .changes--dark .mark--learned { color: var(--accent-dk); }
+</style>

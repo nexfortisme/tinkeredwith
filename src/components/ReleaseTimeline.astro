@@ -1,0 +1,123 @@
+---
+import type { PostInfo } from '../lib/versions';
+import { isoDate, postUrl } from '../lib/versions';
+import ChangeList from './ChangeList.astro';
+
+interface Props {
+  posts: PostInfo[];
+  /** Mark the first entry as the latest (orange dot, solid tag). */
+  highlightFirst?: boolean;
+  /** Show the added/fixed/learned lines under each release. */
+  withNotes?: boolean;
+}
+
+const { posts, highlightFirst = true, withNotes = true } = Astro.props;
+---
+
+<ol class="timeline">
+  {
+    posts.map((info, i) => {
+      const { post } = info;
+      const isPatch = post.data.kind === 'patch';
+      const isLatest = highlightFirst && i === 0;
+      const tagClass = isLatest ? 'tag--solid' : isPatch ? 'tag--outline' : 'tag--soft';
+      return (
+        <li class:list={['entry', { 'entry--patch': isPatch, 'entry--latest': isLatest }]}>
+          <span class="dot" aria-hidden="true" />
+          <p class="meta">
+            <span class:list={['tag', tagClass]}>v{info.version}</span>
+            <time datetime={isoDate(post.data.date)}>{isoDate(post.data.date)}</time>
+            {isPatch && <span>· patch</span>}
+            {!isPatch && post.data.tags.length > 0 && (
+              <span class="tags">{post.data.tags.map((t) => `#${t}`).join(' ')}</span>
+            )}
+          </p>
+          <h3>
+            <a href={postUrl(post)}>{post.data.title}</a>
+            {post.data.draft && <span class="draft">draft</span>}
+          </h3>
+          {withNotes && !isPatch && post.data.notes && <ChangeList notes={post.data.notes} />}
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .timeline {
+    list-style: none;
+    margin: 0 0 0 5px;
+    padding: 0;
+    border-left: 2px solid var(--line);
+    display: flex;
+    flex-direction: column;
+  }
+  .entry {
+    position: relative;
+    padding: 0 0 40px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .entry:last-child {
+    padding-bottom: 8px;
+  }
+  .dot {
+    position: absolute;
+    left: -7px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--dash);
+  }
+  .entry--latest .dot {
+    background: var(--accent);
+  }
+  .entry--patch .dot {
+    left: -4px;
+    top: 8px;
+    width: 6px;
+    height: 6px;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .tags {
+    color: var(--accent);
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .entry--patch h3 {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .draft {
+    margin-left: 10px;
+    padding: 2px 6px;
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    vertical-align: middle;
+  }
+  @media (max-width: 600px) {
+    h3 {
+      font-size: 22px;
+    }
+  }
+</style>

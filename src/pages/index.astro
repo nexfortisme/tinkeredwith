@@ -1,0 +1,210 @@
+---
+import Base from '../layouts/Base.astro';
+import ReleaseTimeline from '../components/ReleaseTimeline.astro';
+import { getChangelog, isoDate, postUrl } from '../lib/versions';
+import { roadmap } from '../data/roadmap';
+import { site, links } from '../site.config';
+
+const HOME_LIMIT = 8;
+
+const log = await getChangelog();
+const shown = log.posts.slice(0, HOME_LIMIT);
+const patches = log.events.filter((e) => e.type !== 'release').slice(0, 3);
+---
+
+<Base current="releases">
+  <section class="hero">
+    <p class="prompt"><span class="sigil">$</span> cat CHANGELOG.md</p>
+    <h1>Notes for the things I've tinkered with.</h1>
+    <p class="lede">
+      I'm {site.firstName}, a software engineer who has varied interests. Each post is just something that I've learned along the way and thought I'd share for others to benefit from.
+    </p>
+    <p class="status">
+      {
+        log.latest ? (
+          <>
+            <span class="tag tag--solid">latest v{log.latest.version}</span>
+            <span>last shipped {isoDate(log.latest.date)}</span>
+          </>
+        ) : (
+          <span class="tag tag--outline">v0.0.0 · nothing shipped yet</span>
+        )
+      }
+    </p>
+  </section>
+
+  {
+    roadmap.unreleased.length > 0 && (
+      <section class="unreleased" aria-label="Unreleased">
+        <a href="/roadmap/" class="unreleased-label">## [Unreleased] on the bench →</a>
+        <ul>
+          {roadmap.unreleased.map((item) => (
+            <li>{item.title}</li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <div class="columns">
+    <main>
+      <h2 class="section-label">Releases</h2>
+      {
+        shown.length > 0 ? (
+          <ReleaseTimeline posts={shown} />
+        ) : (
+          <p class="empty">Nothing shipped yet. The first post will be v{site.major}.0.0.</p>
+        )
+      }
+      {
+        log.posts.length > HOME_LIMIT && (
+          <a href="/releases/" class="arrow-link all-link">
+            git log --all →
+          </a>
+        )
+      }
+    </main>
+
+    <aside>
+      {
+        patches.length > 0 && (
+          <section class="dark-panel patches">
+            <h2>$ ls patches/</h2>
+            {patches.map((e) => (
+              <a href={postUrl(e.post)}>
+                <span class="v">v{e.version}</span>{' '}
+                {e.type === 'correction' ? (e.summary ?? `updated: ${e.post.data.title}`) : e.post.data.title}
+              </a>
+            ))}
+            <a href="/patches/" class="more">all patches →</a>
+          </section>
+        )
+      }
+      <section class="dashed-card">
+        <h2>Found a bug in a post?</h2>
+        <p>I'm learning as I go. Open an issue and the fix ships as a patch release, with credit.</p>
+        <a href={links.newIssue} class="arrow-link">open an issue →</a>
+      </section>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .hero {
+    padding: 72px 0 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 780px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(40px, 6.5vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .lede {
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--body);
+  }
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .status .tag {
+    padding: 4px 10px;
+  }
+
+  .unreleased {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px dashed var(--dash);
+    border-radius: var(--radius);
+  }
+  .unreleased-label {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    margin-right: 6px;
+  }
+  .unreleased ul {
+    display: contents;
+    list-style: none;
+  }
+  .unreleased li {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--bg);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 56px;
+    padding: 56px 0 80px;
+  }
+  main {
+    flex: 999 1 560px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  main > h2 {
+    margin-bottom: 20px;
+  }
+  .all-link {
+    margin-top: 28px;
+    align-self: flex-start;
+    font-size: 15px;
+  }
+  .empty {
+    padding: 24px;
+    border: 1px dashed var(--dash);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  aside {
+    flex: 1 1 280px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .patches {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .patches h2 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--dash);
+  }
+  .patches a {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .patches .v {
+    color: var(--accent-dk);
+  }
+  .patches .more {
+    color: var(--dash);
+    font-size: 13px;
+  }
+</style>
