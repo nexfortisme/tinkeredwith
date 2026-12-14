@@ -1,0 +1,138 @@
+---
+import '../styles/global.css';
+import { site, nav } from '../site.config';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Which nav item to mark as the current page. */
+  current?: string;
+  type?: 'website' | 'article';
+}
+
+const { title, description = site.description, current, type = 'website' } = Astro.props;
+const fullTitle = title ? `${title} · ${site.domain}` : `${site.domain} · notes for the things I've tinkered with`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.domain} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#F4F2EE" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.domain} />
+    <meta property="og:title" content={title ?? site.domain} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="wrap">
+      <header class="site-header">
+        <a href="/" class="logo" aria-label={`${site.domain} home`}>
+          <span class="logo-tilde">~/</span><span>{site.title}</span><span class="logo-tld">.com</span>
+        </a>
+        <nav aria-label="Main">
+          {
+            nav.map((item) => (
+              <a href={item.href} aria-current={item.label === current ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+      </header>
+
+      <div id="content">
+        <slot />
+      </div>
+
+      <footer class="site-footer">
+        <span>{site.domain} · maintained by {site.author}</span>
+        <span class="footer-links">
+          <a href="/rss.xml">rss</a>
+          <a href={site.repo}>github</a>
+          <a href="https://dharrison.dev">dharrison.dev</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 28px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 500;
+  }
+  .logo-tilde {
+    color: var(--accent);
+  }
+  .logo-tld {
+    color: var(--muted);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  nav a {
+    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+  }
+  nav a[aria-current='page'] {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  @media (max-width: 600px) {
+    nav {
+      gap: 8px 20px;
+    }
+  }
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 28px 0 40px;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .footer-links {
+    display: flex;
+    gap: 20px;
+  }
+  .footer-links a {
+    color: var(--body);
+  }
+  .footer-links a:hover {
+    color: var(--accent);
+  }
+</style>

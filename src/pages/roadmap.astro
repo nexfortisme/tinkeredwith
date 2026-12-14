@@ -1,0 +1,183 @@
+---
+import Base from "../layouts/Base.astro";
+import { roadmap, type RoadmapItem } from "../data/roadmap";
+import { getChangelog, isoDate, postUrl } from "../lib/versions";
+import { links } from "../site.config";
+
+const log = await getChangelog();
+const shipped = log.posts
+  .filter((p) => p.post.data.kind === "release")
+  .slice(0, 3);
+
+const columns: {
+  key: string;
+  heading: string;
+  items: RoadmapItem[];
+  tone: string;
+  empty: string;
+}[] = [
+  {
+    key: "unreleased",
+    heading: "## [Unreleased]",
+    items: roadmap.unreleased,
+    tone: "accent",
+    empty: "Nothing on the bench right now.",
+  },
+  {
+    key: "planned",
+    heading: "## Planned",
+    items: roadmap.planned,
+    tone: "ink",
+    empty: "Nothing lined up yet.",
+  },
+  {
+    key: "someday",
+    heading: "## Someday, maybe",
+    items: roadmap.someday,
+    tone: "dashed",
+    empty: "Ideas live here until they earn a version.",
+  },
+];
+---
+
+<Base
+  title="Roadmap"
+  current="roadmap"
+  description="A list of things I'm working on, things I mean to get to, and things I'll probably never finish."
+>
+  <section class="page-head">
+    <p class="prompt">
+      <span class="sigil">$</span> cat ROADMAP.md
+    </p>
+    <h1>Already Dead Side Projects</h1>
+    <p class="lede">
+      Things I'm working on, things I mean to get to, and things I'll probably
+      never finish. No dates. Plans change, and that's fine.
+    </p>
+  </section>
+
+  <main class="board">
+    {columns.map((col) => (
+      <section class:list={["col", `col--${col.tone}`]}>
+        <h2>{col.heading}</h2>
+        {col.items.length === 0 && <p class="empty">{col.empty}</p>}
+        {col.items.map((item) => (
+          <article class="card">
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
+            {item.target && <p class="target">target {item.target}</p>}
+          </article>
+        ))}
+      </section>
+    ))}
+
+    <section class="col col--shipped">
+      <h2>## Shipped</h2>
+      {shipped.length === 0 && (
+        <p class="empty">The first release lands here.</p>
+      )}
+      {shipped.map((info) => (
+        <a href={postUrl(info.post)} class="card">
+          <span class="shipped-meta">
+            v{info.version} · {isoDate(info.post.data.date)}
+          </span>
+          <span class="shipped-title">{info.post.data.title}</span>
+        </a>
+      ))}
+      {shipped.length > 0 && (
+        <a href="/" class="arrow-link all">
+          all releases →
+        </a>
+      )}
+    </section>
+  </main>
+
+  <!-- <section class="cta-bar">
+    <p>Want to see something tinkered with? <span>Suggestions go straight into Someday.</span></p>
+    <a href={links.ideaIssue} class="button-light">suggest an idea →</a>
+  </section> -->
+</Base>
+
+<style>
+  .board {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+    gap: 20px;
+    padding-bottom: 56px;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .col h2 {
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ink);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .col--accent h2 {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .col--dashed h2 {
+    color: var(--muted);
+    border-bottom: 2px dashed var(--dash);
+  }
+  .col--shipped h2 {
+    color: var(--added);
+    border-bottom-color: var(--added);
+  }
+  .card {
+    padding: 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .col--dashed .card {
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--dash);
+  }
+  a.card:hover {
+    border-color: var(--dash);
+  }
+  .card h3,
+  .shipped-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .card p {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--body);
+  }
+  .card .target {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .shipped-meta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--added);
+  }
+  .empty {
+    padding: 18px;
+    border: 1px dashed var(--dash);
+    border-radius: var(--radius);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .all {
+    font-size: 13px;
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import ReleaseTimeline from '../../components/ReleaseTimeline.astro';
+import { getChangelog } from '../../lib/versions';
+
+const log = await getChangelog();
+---
+
+<Base title="All releases" current="releases">
+  <section class="page-head">
+    <p class="prompt"><span class="sigil">$</span> git log --all</p>
+    <h1>Every release</h1>
+    <p class="lede">The full history, newest first. Releases are write-ups; patches are quick finds.</p>
+  </section>
+  <div class="list">
+    <ReleaseTimeline posts={log.posts} withNotes={false} />
+  </div>
+</Base>
+
+<style>
+  .list {
+    max-width: 780px;
+    padding-bottom: 80px;
+  }
+</style>

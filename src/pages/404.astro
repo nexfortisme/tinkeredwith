@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found">
+  <section class="page-head lost">
+    <p class="prompt"><span class="sigil">$</span> cat this-page.md</p>
+    <h1>404: no such file</h1>
+    <p class="lede">
+      This page doesn't exist, or it got renamed in a patch. The releases list has everything that's
+      shipped.
+    </p>
+    <a href="/" class="arrow-link">cd ~/releases →</a>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    padding-bottom: 120px;
+  }
+</style>

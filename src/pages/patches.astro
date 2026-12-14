@@ -1,0 +1,187 @@
+---
+import Base from '../layouts/Base.astro';
+import { getChangelog, isoDate, postUrl } from '../lib/versions';
+import { links } from '../site.config';
+
+const log = await getChangelog();
+const patches = log.events.filter((e) => e.type !== 'release');
+---
+
+<Base title="Patches" current="patches" description="Quick finds and corrections to posts that already shipped.">
+  <section class="page-head">
+    <p class="prompt"><span class="sigil">$</span> ls patches/</p>
+    <h1>Patches</h1>
+    <p class="lede">
+      The small stuff. Quick finds that were too short for a full release, and corrections to posts
+      that already shipped. Each one bumps the last number of a version.
+    </p>
+  </section>
+
+  <div class="filters" role="group" aria-label="Filter patches" hidden>
+    <button type="button" data-filter="all" aria-pressed="true">--all</button>
+    <button type="button" data-filter="find" aria-pressed="false">--finds</button>
+    <button type="button" data-filter="correction" aria-pressed="false">--corrections</button>
+  </div>
+
+  <main class="list">
+    {
+      patches.length === 0 && (
+        <p class="empty">No patches yet. The first quick find or correction will show up here.</p>
+      )
+    }
+    <div class="rows" hidden={patches.length === 0}>
+    {
+      patches.map((e) => (
+        <article class="row" data-kind={e.type}>
+          <div class="when">
+            <span class="tag tag--outline">v{e.version}</span>
+            <time datetime={isoDate(e.date)}>{isoDate(e.date)}</time>
+          </div>
+          <div class="what">
+            {e.type === 'correction' ? (
+              <>
+                <p class="kind change-kind change-kind--fixed">~ correction</p>
+                <h2>
+                  <a href={postUrl(e.post)}>{e.summary ?? `Updated "${e.post.data.title}"`}</a>
+                </h2>
+                <p class="desc">{e.note}</p>
+              </>
+            ) : (
+              <>
+                <p class="kind change-kind change-kind--added">+ quick find</p>
+                <h2>
+                  <a href={postUrl(e.post)}>{e.post.data.title}</a>
+                </h2>
+                <p class="desc">{e.post.data.summary}</p>
+              </>
+            )}
+          </div>
+        </article>
+      ))
+    }
+    </div>
+    <p class="none" hidden>Nothing matches that filter yet.</p>
+  </main>
+
+  <section class="cta-bar">
+    <p>Spotted a bug in a post? <span>It ships as the next patch, with credit.</span></p>
+    <a href={links.newIssue} class="button-light">open an issue →</a>
+  </section>
+</Base>
+
+<script>
+  const group = document.querySelector<HTMLElement>('.filters');
+  const rows = [...document.querySelectorAll<HTMLElement>('.row')];
+  const none = document.querySelector<HTMLElement>('.none');
+  if (group && rows.length > 0) {
+    group.hidden = false;
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        for (const b of buttons) b.setAttribute('aria-pressed', String(b === btn));
+        let visible = 0;
+        for (const row of rows) {
+          const show = filter === 'all' || row.dataset.kind === filter;
+          row.hidden = !show;
+          if (show) visible++;
+        }
+        if (none) none.hidden = visible > 0;
+        const list = document.querySelector<HTMLElement>('.rows');
+        if (list) list.hidden = visible === 0;
+      });
+    }
+  }
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 32px;
+  }
+  .filters[hidden] {
+    display: none;
+  }
+  .filters button {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid var(--dash);
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 14px var(--font-mono);
+    cursor: pointer;
+  }
+  .filters button:hover {
+    border-color: var(--ink);
+  }
+  .filters button[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 72px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    padding: 24px 0;
+    border-top: 1px solid var(--line);
+  }
+  .rows {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--line);
+  }
+  .rows[hidden] {
+    display: none;
+  }
+  .row[hidden] {
+    display: none;
+  }
+  .when {
+    flex: 0 0 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .what {
+    flex: 1 1 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .what h2 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .desc {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--body);
+  }
+  .empty,
+  .none {
+    padding: 24px;
+    border: 1px dashed var(--dash);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .none[hidden] {
+    display: none;
+  }
+</style>
