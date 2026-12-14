@@ -26,8 +26,6 @@ export const site = {
   elsewhere: [
     { label: 'github', href: 'https://github.com/nexfortisme' },
     { label: 'dharrison.dev', href: 'https://dharrison.dev' },
-    // { label: 'nexfortisme.com', href: 'https://nexfortisme.com' },
-    // { label: 'linkedin/', href: 'https://www.linkedin.com/in/harrison042' },
   ],
 } as const;
 

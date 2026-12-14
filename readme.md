@@ -62,3 +62,8 @@ The first thing shipped is `1.0.0`. The major number is `major` in `src/site.con
 ## Deploying
 
 `wrangler.jsonc` serves `dist/` with no Worker script. For Workers Builds, set the build command to `bun run build` and the deploy command to `npx wrangler deploy`. Once tinkeredwith.com is on Cloudflare, uncomment the `routes` block in `wrangler.jsonc`.
+
+## License
+
+- **Code:** [MIT](LICENSE)
+- **Writing** (`src/content/` and `public/files/`): [CC BY 4.0](LICENSE-CONTENT). Reuse it however you like, with credit to David Harrison and a link to tinkeredwith.com.
