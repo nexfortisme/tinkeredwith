@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import ReleaseTimeline from '../../components/ReleaseTimeline.astro';
+import TagFilter from '../../components/TagFilter.astro';
+import { getChangelog, getTags } from '../../lib/versions';
+
+const log = await getChangelog();
+const tags = await getTags();
+---
+
+<Base title="Tags" current="releases" description="Every post, filtered by tag.">
+  <section class="page-head">
+    <p class="prompt"><span class="sigil">$</span> git tag --list</p>
+    <h1>Tags</h1>
+    <p class="lede">Pick a tag to see every post filed under it.</p>
+  </section>
+  <div class="list">
+    <TagFilter tags={tags} />
+    <ReleaseTimeline posts={log.posts} withNotes={false} />
+  </div>
+</Base>
+
+<style>
+  .list {
+    max-width: 780px;
+    padding-bottom: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+</style>
